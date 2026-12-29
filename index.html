@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cámaras Costa Atlántica</title>
+<meta name="claude:search" content="Portal con cámaras en vivo de las playas de Pinamar y Villa Gesell, con panel lateral de clima actual. Otros nombres: cámaras de playa, webcams costa atlántica bonaerense.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#0f2b3d;--muted:#5b7083;--accent:#0a7ea4;--line:#dbe4ea}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1820;--card:#13242f;--ink:#e6f0f5;--muted:#8aa3b3;--accent:#3fb8dc;--line:#213845}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{margin:0;font-size:1.5rem}
+header p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.layout{display:grid;grid-template-columns:1fr 280px;gap:20px;padding:20px;max-width:1300px;margin:0 auto}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+h2{font-size:1.1rem;margin:24px 0 10px;color:var(--accent)}
+h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.cam{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cam .screen{aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:.9rem}
+.cam .info{padding:10px 12px;font-weight:600;font-size:.95rem}
+.msg{color:#fff;padding:12px;font-size:.85rem;text-align:center}
+aside{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;align-self:start}
+aside h3{margin:0 0 6px;font-size:1rem}
+.metric{padding:10px 0;border-bottom:1px solid var(--line)}
+.metric:last-of-type{border-bottom:0}
+.metric .label{color:var(--muted);font-size:.8rem}
+.metric .value{font-size:1.4rem;font-weight:700}
+.note{color:var(--muted);font-size:.8rem;margin-top:8px}
+aside a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cámaras Costa Atlántica</h1>
+  <p>Cámaras en vivo de las playas de Pinamar y Villa Gesell</p>
+</header>
+
+<div class="layout">
+  <main>
+<h2>Pinamar</h2>
+<div class="grid">
+<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/botavara/index.m3u8">Ver en vivo</button></div><div class="info"><span>Playas del Norte</span></div></div>
+<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/muelle/index.m3u8">Ver en vivo</button></div><div class="info"><span>Muelle</span></div></div>
+<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/muelleii/index.m3u8">Ver en vivo</button></div><div class="info"><span>Morro del Muelle</span></div></div>
+<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/bypdomo/index.m3u8">Ver en vivo</button></div><div class="info"><span>Bunge y el Mar – Domo</span></div></div>
+<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/rambla/index.m3u8">Ver en vivo</button></div><div class="info"><span>La Rambla</span></div></div>
+<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/ramblaloft/index.m3u8">Ver en vivo</button></div><div class="info"><span>La Rambla II</span></div></div>
+<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/hemingway/index.m3u8">Ver en vivo</button></div><div class="info"><span>Hemingway</span></div></div>
+</div>
+
+<h2>Villa Gesell</h2>
+<div class="grid">
+<div class="cam"><div class="screen"><button data-url="https://cammuelle2.gesell.com.ar/playlist.m3u8">Ver en vivo</button></div><div class="info"><span>Muelle</span></div></div>
+<div class="cam"><div class="screen"><button data-url="https://cambsasyplaya.gesell.com.ar/playlist.m3u8">Ver en vivo</button></div><div class="info"><span>Playa (cambsasyplaya)</span></div></div>
+<div class="cam"><div class="screen"><button data-url="https://cam112yplaya.gesell.com.ar/playlist.m3u8">Ver en vivo</button></div><div class="info"><span>Playa (cam112yplaya)</span></div></div>
+</div>
+
+    <h2>Cariló</h2>
+    <div class="note">Todavía no hay una cámara de Cariló cargada en este portal.</div>
+  </main>
+
+  <aside>
+    <h3>Pinamar ahora</h3>
+    <div class="metric"><div class="label">Temperatura</div><div class="value" id="temp">—</div></div>
+    <div class="metric"><div class="label">Viento</div><div class="value" id="wind">—</div><div class="label" id="winddir"></div></div>
+    <div class="metric"><div class="label">Mareas</div>
+      <div class="note">Tabla oficial: <a href="https://www.hidro.gob.ar/oceanografia/mareas" target="_blank" rel="noopener">Servicio de Hidrografía Naval</a>. Pronóstico: <a href="https://www.windguru.cz/8158" target="_blank" rel="noopener">Windguru Pinamar</a>.</div>
+    </div>
+    <div class="note" id="status"></div>
+  </aside>
+</div>
+
+<script>
+function play(btn, url){
+  const screen = btn.parentElement;
+  screen.innerHTML = "";
+  const video = document.createElement("video");
+  video.controls = true; video.muted = true; video.autoplay = true; video.playsInline = true;
+  screen.appendChild(video);
+  const fail = () => { screen.innerHTML = '<div class="msg">No se pudo cargar el stream.</div>'; };
+  if (window.Hls && Hls.isSupported()){
+    const hls = new Hls();
+    hls.loadSource(url); hls.attachMedia(video);
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(); });
+  } else if (video.canPlayType("application/vnd.apple.mpegurl")){
+    video.src = url;
+  } else {
+    screen.innerHTML = '<div class="msg">Este navegador no reproduce HLS.</div>';
+  }
+}
+document.querySelectorAll("button[data-url]").forEach(b =>
+  b.addEventListener("click", () => play(b, b.dataset.url)));
+
+const status = document.getElementById("status");
+fetch("https://api.open-meteo.com/v1/forecast?latitude=-37.11&longitude=-56.87&current=temperature_2m,wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh")
+  .then(r => r.json())
+  .then(d => {
+    const c = d.current;
+    document.getElementById("temp").textContent = Math.round(c.temperature_2m) + " °C";
+    document.getElementById("wind").textContent = Math.round(c.wind_speed_10m) + " km/h";
+    document.getElementById("winddir").textContent = "Dirección " + Math.round(c.wind_direction_10m) + "°";
+    status.textContent = "Actualizado: " + new Date(c.time).toLocaleTimeString("es-AR");
+  })
+  .catch(() => { status.textContent = "No se pudo obtener el clima en este momento."; });
+</script>
+</body>
+</html>
