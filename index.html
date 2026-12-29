@@ -22,7 +22,6 @@ h2:first-child{margin-top:0}
 .cam{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .cam .screen{aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center}
 .cam video{width:100%;height:100%;object-fit:cover}
-.cam button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:.9rem}
 .cam .info{padding:10px 12px;font-weight:600;font-size:.95rem}
 .msg{color:#fff;padding:12px;font-size:.85rem;text-align:center}
 aside{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;align-self:start}
@@ -45,20 +44,20 @@ aside a{color:var(--accent)}
   <main>
 <h2>Pinamar</h2>
 <div class="grid">
-<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/botavara/index.m3u8">Ver en vivo</button></div><div class="info"><span>Playas del Norte</span></div></div>
-<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/muelle/index.m3u8">Ver en vivo</button></div><div class="info"><span>Muelle</span></div></div>
-<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/muelleii/index.m3u8">Ver en vivo</button></div><div class="info"><span>Morro del Muelle</span></div></div>
-<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/bypdomo/index.m3u8">Ver en vivo</button></div><div class="info"><span>Bunge y el Mar – Domo</span></div></div>
-<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/rambla/index.m3u8">Ver en vivo</button></div><div class="info"><span>La Rambla</span></div></div>
-<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/ramblaloft/index.m3u8">Ver en vivo</button></div><div class="info"><span>La Rambla II</span></div></div>
-<div class="cam"><div class="screen"><button data-url="https://mistserver.telpin.com.ar:8443/hls/hemingway/index.m3u8">Ver en vivo</button></div><div class="info"><span>Hemingway</span></div></div>
+<div class="cam"><div class="screen" data-url="https://mistserver.telpin.com.ar:8443/hls/botavara/index.m3u8"></div><div class="info"><span>Playas del Norte</span></div></div>
+<div class="cam"><div class="screen" data-url="https://mistserver.telpin.com.ar:8443/hls/muelle/index.m3u8"></div><div class="info"><span>Muelle</span></div></div>
+<div class="cam"><div class="screen" data-url="https://mistserver.telpin.com.ar:8443/hls/muelleii/index.m3u8"></div><div class="info"><span>Morro del Muelle</span></div></div>
+<div class="cam"><div class="screen" data-url="https://mistserver.telpin.com.ar:8443/hls/bypdomo/index.m3u8"></div><div class="info"><span>Bunge y el Mar – Domo</span></div></div>
+<div class="cam"><div class="screen" data-url="https://mistserver.telpin.com.ar:8443/hls/rambla/index.m3u8"></div><div class="info"><span>La Rambla</span></div></div>
+<div class="cam"><div class="screen" data-url="https://mistserver.telpin.com.ar:8443/hls/ramblaloft/index.m3u8"></div><div class="info"><span>La Rambla II</span></div></div>
+<div class="cam"><div class="screen" data-url="https://mistserver.telpin.com.ar:8443/hls/hemingway/index.m3u8"></div><div class="info"><span>Hemingway</span></div></div>
 </div>
 
 <h2>Villa Gesell</h2>
 <div class="grid">
-<div class="cam"><div class="screen"><button data-url="https://cammuelle2.gesell.com.ar/playlist.m3u8">Ver en vivo</button></div><div class="info"><span>Muelle</span></div></div>
-<div class="cam"><div class="screen"><button data-url="https://cambsasyplaya.gesell.com.ar/playlist.m3u8">Ver en vivo</button></div><div class="info"><span>Playa (cambsasyplaya)</span></div></div>
-<div class="cam"><div class="screen"><button data-url="https://cam112yplaya.gesell.com.ar/playlist.m3u8">Ver en vivo</button></div><div class="info"><span>Playa (cam112yplaya)</span></div></div>
+<div class="cam"><div class="screen" data-url="https://cammuelle2.gesell.com.ar/playlist.m3u8"></div><div class="info"><span>Muelle</span></div></div>
+<div class="cam"><div class="screen" data-url="https://cambsasyplaya.gesell.com.ar/playlist.m3u8"></div><div class="info"><span>Playa (cambsasyplaya)</span></div></div>
+<div class="cam"><div class="screen" data-url="https://cam112yplaya.gesell.com.ar/playlist.m3u8"></div><div class="info"><span>Playa (cam112yplaya)</span></div></div>
 </div>
 
     <h2>Cariló</h2>
@@ -77,15 +76,18 @@ aside a{color:var(--accent)}
 </div>
 
 <script>
-function play(btn, url){
-  const screen = btn.parentElement;
+const screens = [...document.querySelectorAll(".screen[data-url]")];
+function startCam(screen){
+  if (screen.hls) { screen.hls.destroy(); screen.hls = null; }
+  const url = screen.dataset.url;
   screen.innerHTML = "";
   const video = document.createElement("video");
   video.controls = true; video.muted = true; video.autoplay = true; video.playsInline = true;
   screen.appendChild(video);
-  const fail = () => { screen.innerHTML = '<div class="msg">No se pudo cargar el stream.</div>'; };
+  const fail = () => { screen.innerHTML = '<div class="msg">Sin señal, se reintenta en 5 min.</div>'; };
   if (window.Hls && Hls.isSupported()){
-    const hls = new Hls();
+    const hls = new Hls({ liveSyncDurationCount: 3, maxBufferLength: 20 });
+    screen.hls = hls;
     hls.loadSource(url); hls.attachMedia(video);
     hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(); });
   } else if (video.canPlayType("application/vnd.apple.mpegurl")){
@@ -94,8 +96,9 @@ function play(btn, url){
     screen.innerHTML = '<div class="msg">Este navegador no reproduce HLS.</div>';
   }
 }
-document.querySelectorAll("button[data-url]").forEach(b =>
-  b.addEventListener("click", () => play(b, b.dataset.url)));
+function startAll(){ screens.forEach(startCam); }
+startAll();
+setInterval(startAll, 5 * 60 * 1000);
 
 const status = document.getElementById("status");
 fetch("https://api.open-meteo.com/v1/forecast?latitude=-37.11&longitude=-56.87&current=temperature_2m,wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh")
